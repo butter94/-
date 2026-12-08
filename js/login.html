@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>館務管理室 | 白鴉之憩</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+
+        :root {
+            --parchment: #DFC79B;
+            --parchment-light: #EFE2C6;
+            --parchment-dark: #C5A56F;
+            --ink: #21130B;
+            --ink-light: #452A1B;
+            --ink-muted: #694932;
+            --wax: #8B261D;
+            --wax-dark: #5C150E;
+            --bronze: #99723B;
+            --bronze-light: #C49A5B;
+            --bronze-dark: #63461E;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px;
+            color: var(--ink);
+            font-family: "Noto Serif TC", Georgia, serif;
+
+            background:
+                radial-gradient(
+                    ellipse at 15% 20%,
+                    rgba(160,110,54,.18),
+                    transparent 45%
+                ),
+                radial-gradient(
+                    ellipse at 85% 80%,
+                    rgba(0,0,0,.5),
+                    transparent 55%
+                ),
+                linear-gradient(
+                    135deg,
+                    #26180F,
+                    #100B07
+                );
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .18;
+
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        .login-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            animation: entrance .8s ease both;
+        }
+
+        @keyframes entrance {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card {
+            position: relative;
+            padding: 42px 36px 30px;
+            border: 2px solid var(--bronze);
+            border-radius: 5px;
+
+            background:
+                radial-gradient(
+                    ellipse at center,
+                    rgba(239,226,198,.95),
+                    rgba(197,165,111,.88)
+                ),
+                var(--parchment);
+
+            box-shadow:
+                0 30px 80px rgba(0,0,0,.6),
+                inset 0 0 65px rgba(105,73,50,.22);
+        }
+
+        .login-card::before {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(99,70,30,.55);
+            pointer-events: none;
+        }
+
+        .corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--bronze-dark);
+            pointer-events: none;
+        }
+
+        .corner-tl {
+            top: 13px;
+            left: 13px;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .corner-tr {
+            top: 13px;
+            right: 13px;
+            border-left: 0;
+            border-bottom: 0;
+        }
+
+        .corner-bl {
+            bottom: 13px;
+            left: 13px;
+            border-right: 0;
+            border-top: 0;
+        }
+
+        .corner-br {
+            bottom: 13px;
+            right: 13px;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        .brand {
+            text-align: center;
+        }
+
+        .brand-emblem {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 18px;
+            border: 1px solid var(--bronze);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: var(--ink);
+        }
+
+        .brand-emblem::before {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border: 1px solid var(--bronze);
+            border-radius: 50%;
+        }
+
+        .brand-emblem i {
+            font-size: 34px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: 7px;
+            padding-left: 7px;
+        }
+
+        .brand-en {
+            margin-top: 9px;
+            font-family: "Cinzel", serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--bronze-dark);
+        }
+
+        .ornamental-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            margin: 22px 0;
+            color: var(--wax);
+            font-size: 10px;
+        }
+
+        .ornamental-divider::before,
+        .ornamental-divider::after {
+            content: "";
+            width: 90px;
+            height: 1px;
+            background: var(--bronze);
+        }
+
+        .login-heading {
+            text-align: center;
+            margin: 0 0 8px;
+            font-size: 21px;
+            letter-spacing: 4px;
+            color: var(--wax);
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--ink-muted);
+            font-family: "Cinzel", serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 29px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 15px;
+            font-size: 13px;
+            color: var(--bronze-dark);
+            pointer-events: none;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            padding: 13px 40px;
+            background: rgba(255,249,232,.55);
+            border: 1px solid var(--bronze);
+            border-radius: 3px;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        .input-wrap input::placeholder {
+            color: #927A5B;
+            font-size: 13px;
+        }
+
+        .input-wrap input:focus {
+            border-color: var(--wax);
+            box-shadow:
+                0 0 0 3px rgba(139,38,29,.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            border: 0;
+            background: transparent;
+            color: var(--bronze-dark);
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 23px;
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+
+        .remember-row input {
+            accent-color: var(--wax);
+        }
+
+        .remember-row label {
+            margin: 0;
+            letter-spacing: 0;
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid var(--bronze);
+            border-radius: 3px;
+            padding: 15px;
+            color: var(--parchment-light);
+            background:
+                linear-gradient(
+                    180deg,
+                    var(--wax),
+                    var(--wax-dark)
+                );
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: .2s ease;
+            box-shadow: 0 4px 10px rgba(92,21,14,.2);
+        }
+
+        .login-button:hover:not(:disabled) {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        .login-button:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 11px 12px;
+            border-radius: 3px;
+            font-size: 12px;
+            line-height: 1.8;
+            text-align: center;
+            white-space: pre-line;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            color: var(--wax-dark);
+            background: rgba(139,38,29,.08);
+            border: 1px solid rgba(139,38,29,.4);
+        }
+
+        .message.success {
+            color: #33512D;
+            background: rgba(51,81,45,.08);
+            border: 1px solid rgba(51,81,45,.4);
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            color: var(--ink-muted);
+            font-size: 12px;
+            margin-top: 24px;
+            transition: color .2s;
+        }
+
+        .back-home:hover {
+            color: var(--wax);
+        }
+
+        .authorization {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 10px;
+            color: var(--ink-muted);
+            letter-spacing: 1px;
+            line-height: 1.8;
+        }
+
+        .footer {
+            margin-top: 23px;
+            text-align: center;
+            color: var(--bronze-light);
+            font-size: 10px;
+            font-family: "Cinzel", serif;
+            letter-spacing: 2px;
+            line-height: 2;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 35px 25px 27px;
+            }
+
+            .brand h1 {
+                font-size: 26px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <main class="login-wrapper">
+
+        <section class="login-card">
+
+            <span class="corner corner-tl"></span>
+            <span class="corner corner-tr"></span>
+            <span class="corner corner-bl"></span>
+            <span class="corner corner-br"></span>
+
+            <header class="brand">
+
+                <div class="brand-emblem">
+                    <i class="fa-solid fa-crow"></i>
+                </div>
+
+                <h1>白鴉之憩</h1>
+
+                <div class="brand-en">
+                    THE WHITE RAVEN'S REST
+                </div>
+
+            </header>
+
+            <div class="ornamental-divider">
+                ◆
+            </div>
+
+            <h2 class="login-heading">
+                館務管理室
+            </h2>
+
+            <div class="login-subtitle">
+                TAVERN ADMINISTRATION
+            </div>
+
+            <form id="login-form">
+
+                <div class="field">
+
+                    <label for="username">
+                        員工名稱
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <i class="fa-solid fa-user field-icon"></i>
+
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            placeholder="請輸入您的角色名稱"
+                            autocomplete="username"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="password">
+                        登入密碼
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <i class="fa-solid fa-lock field-icon"></i>
+
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="請輸入登入密碼"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            class="password-toggle"
+                            id="toggle-password"
+                            type="button"
+                            aria-label="顯示密碼"
+                            aria-pressed="false"
+                        >
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="remember-row">
+
+                    <input
+                        type="checkbox"
+                        id="remember-name"
+                    >
+
+                    <label for="remember-name">
+                        記住我的員工名稱
+                    </label>
+
+                </div>
+
+                <button
+                    class="login-button"
+                    id="login-button"
+                    type="submit"
+                >
+                    <i class="fa-solid fa-key"></i>
+                    <span>進入館務管理室</span>
+                </button>
+
+                <div
+                    id="message"
+                    class="message"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </form>
+
+            <a href="./index.html"
+               class="back-home">
+
+                <i class="fa-solid fa-arrow-left"></i>
+                返回酒館首頁
+
+            </a>
+
+            <div class="authorization">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                僅供白鴉之憩授權人員使用
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            THE WHITE RAVEN'S REST<br>
+            PRIVATE STAFF ACCESS
+        </footer>
+
+    </main>
+
+    <!-- Supabase SDK -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 白鴉之憩專屬資料庫設定 -->
+
+    <script src="./js/config.js"></script>
+
+    <script>
+
+        // =====================================
+        // DOM 元素
+        // =====================================
+
+        const loginForm =
+            document.getElementById("login-form");
+
+        const usernameInput =
+            document.getElementById("username");
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const rememberName =
+            document.getElementById("remember-name");
+
+        const loginButton =
+            document.getElementById("login-button");
+
+        const togglePassword =
+            document.getElementById("toggle-password");
+
+        const messageBox =
+            document.getElementById("message");
+
+        const REMEMBER_KEY =
+            "white-raven-remember-name";
+
+
+        // =====================================
+        // 訊息顯示
+        // =====================================
+
+        function showMessage(message, type = "error") {
+
+            messageBox.textContent = message;
+
+            messageBox.className =
+                "message show " + type;
+
+        }
+
+        function hideMessage() {
+
+            messageBox.textContent = "";
+
+            messageBox.className = "message";
+
+        }
+
+
+        // =====================================
+        // 登入載入動畫
+        // =====================================
+
+        function setLoading(loading) {
+
+            loginButton.disabled = loading;
+
+            usernameInput.disabled = loading;
+
+            passwordInput.disabled = loading;
+
+            if (loading) {
+
+                loginButton.innerHTML = `
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>正在驗證身分...</span>
+                `;
+
+            } else {
+
+                loginButton.innerHTML = `
+                    <i class="fa-solid fa-key"></i>
+                    <span>進入館務管理室</span>
+                `;
+
+            }
+
+        }
+
+
+        // =====================================
+        // 顯示及隱藏密碼
+        // =====================================
+
+        togglePassword.addEventListener(
+            "click",
+            function () {
+
+                const visible =
+                    passwordInput.type === "password";
+
+                passwordInput.type =
+                    visible ? "text" : "password";
+
+                togglePassword.innerHTML = visible
+                    ? '<i class="fa-solid fa-eye-slash"></i>'
+                    : '<i class="fa-solid fa-eye"></i>';
+
+                togglePassword.setAttribute(
+                    "aria-pressed",
+                    String(visible)
+                );
+
+                togglePassword.setAttribute(
+                    "aria-label",
+                    visible ? "隱藏密碼" : "顯示密碼"
+                );
+
+            }
+        );
+
+
+        // =====================================
+        // 讀取記住的員工名稱
+        // 不儲存員工密碼
+        // =====================================
+
+        try {
+
+            const savedName =
+                localStorage.getItem(REMEMBER_KEY);
+
+            if (savedName) {
+
+                usernameInput.value = savedName;
+
+                rememberName.checked = true;
+
+            }
+
+        } catch (error) {
+
+            console.warn("無法讀取本機設定");
+
+        }
+
+
+        // =====================================
+        // 確認員工權限
+        // =====================================
+
+        async function verifyStaff(userId) {
+
+            const { data, error } =
+                await ravenDB
+                    .from("staff_accounts")
+                    .select(`
+                        user_id,
+                        staff_id,
+                        role,
+                        is_active
+                    `)
+                    .eq("user_id", userId)
+                    .maybeSingle();
+
+            if (error) {
+
+                throw error;
+
+            }
+
+            const validRoles = [
+                "owner",
+                "manager",
+                "staff"
+            ];
+
+            if (
+                !data ||
+                !data.is_active ||
+                !validRoles.includes(data.role)
+            ) {
+
+                return null;
+
+            }
+
+            return data;
+
+        }
+
+
+        // =====================================
+        // 檢查既有登入狀態
+        // =====================================
+
+        async function checkExistingSession() {
+
+            try {
+
+                if (!window.ravenDB) {
+
+                    throw new Error(
+                        "資料庫連線設定載入失敗"
+                    );
+
+                }
+
+                setLoading(true);
+
+                const { data, error } =
+                    await ravenDB.auth.getSession();
+
+                if (error) {
+
+                    throw error;
+
+                }
+
+                if (!data.session) {
+
+                    return;
+
+                }
+
+                const staff = await verifyStaff(
+                    data.session.user.id
+                );
+
+                if (staff) {
+
+                    window.location.replace(
+                        "./admin.html"
+                    );
+
+                    return;
+
+                }
+
+                await ravenDB.auth.signOut();
+
+            } catch (error) {
+
+                console.error(error);
+
+                showMessage(
+                    "無法確認登入狀態，請檢查資料庫連線。"
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        }
+
+
+        // =====================================
+        // 員工登入
+        // =====================================
+
+        loginForm.addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+
+                hideMessage();
+
+                const username =
+                    usernameInput.value.trim();
+
+                const password =
+                    passwordInput.value;
+
+                if (!username || !password) {
+
+                    showMessage(
+                        "請完整輸入員工名稱及密碼。"
+                    );
+
+                    return;
+
+                }
+
+                if (
+                    !window.ravenDB ||
+                    !window.RAVEN_ACCOUNTS
+                ) {
+
+                    showMessage(
+                        "資料庫連線設定尚未正確載入。"
+                    );
+
+                    return;
+
+                }
+
+                if (!Object.prototype.hasOwnProperty.call(
+                    RAVEN_ACCOUNTS,
+                    username
+                )) {
+
+                    showMessage(
+                        "員工名稱或密碼不正確。"
+                    );
+
+                    return;
+
+                }
+
+                const email =
+                    RAVEN_ACCOUNTS[username];
+
+                setLoading(true);
+
+                try {
+
+                    // 使用 Supabase Auth 驗證密碼
+
+                    const { data, error } =
+                        await ravenDB.auth.signInWithPassword({
+                            email: email,
+                            password: password
+                        });
+
+                    if (error || !data.user) {
+
+                        showMessage(
+                            "員工名稱或密碼不正確，請重新確認。"
+                        );
+
+                        return;
+
+                    }
+
+                    // 從資料庫確認帳號及管理權限
+
+                    const staff = await verifyStaff(
+                        data.user.id
+                    );
+
+                    if (!staff) {
+
+                        await ravenDB.auth.signOut();
+
+                        showMessage(
+                            "此帳號尚未取得館務管理權限，或已被停用。"
+                        );
+
+                        return;
+
+                    }
+
+                    // 記住員工名稱
+
+                    try {
+
+                        if (rememberName.checked) {
+
+                            localStorage.setItem(
+                                REMEMBER_KEY,
+                                username
+                            );
+
+                        } else {
+
+                            localStorage.removeItem(
+                                REMEMBER_KEY
+                            );
+
+                        }
+
+                    } catch (error) {
+
+                        console.warn("無法儲存本機設定");
+
+                    }
+
+                    passwordInput.value = "";
+
+                    showMessage(
+                        "身分驗證成功，歡迎回來，" +
+                        username + "。",
+                        "success"
+                    );
+
+                    loginButton.innerHTML = `
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>登入成功</span>
+                    `;
+
+                    window.location.replace(
+                        "./admin.html"
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    try {
+
+                        await ravenDB.auth.signOut();
+
+                    } catch (_) {}
+
+                    showMessage(
+                        "登入過程發生錯誤，請稍後再試。"
+                    );
+
+                } finally {
+
+                    setLoading(false);
+
+                }
+
+            }
+        );
+
+
+        // 初始化登入頁面
+
+        checkExistingSession();
+
+    </script>
+
+</body>
+</html>
