@@ -1571,9 +1571,7 @@
 
     const staffSection = $("page-staff");
 
-    const staffGrid = staffSection?.querySelector(
-        ".grid.grid-cols-1.md\\\\:grid-cols-3"
-    ) || staffSection?.querySelector(".grid");
+const staffGrid = staffSection?.querySelector(".grid");
 
     function renderStaffCard(person) {
 
