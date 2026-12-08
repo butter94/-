@@ -1742,7 +1742,7 @@ const staffGrid = staffSection?.querySelector(".grid");
 
                 subtitle.textContent =
 
-                    "守護奧丁海霧村 10區 7號這座臨海酒館的駐館人員";
+                    "守護奧汀海霧村 10區 7號這座臨海酒館的駐館人員";
 
             }
 
