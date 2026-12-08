@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
 
+<head>
     <meta charset="UTF-8">
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color"
-          content="#302318">
+    <meta name="theme-color" content="#302318">
 
     <title>個人駐館卷宗 | 白鴉之憩</title>
 
@@ -20,14 +19,11 @@
 
     <link rel="stylesheet"
           href="./css/profile.css">
-
 </head>
 
 <body>
 
-    <!-- ======================================= -->
     <!-- 系統載入畫面 -->
-    <!-- ======================================= -->
 
     <div id="loading-screen">
 
@@ -40,14 +36,9 @@
     </div>
 
 
-    <!-- ======================================= -->
-    <!-- 個人資料管理系統 -->
-    <!-- ======================================= -->
+    <!-- 個人管理系統 -->
 
     <div id="profile-app" hidden>
-
-
-        <!-- 頂部導覽 -->
 
         <header class="topbar">
 
@@ -59,9 +50,7 @@
 
                     <h1>白鴉之憩</h1>
 
-                    <small>
-                        THE WHITE RAVEN'S REST
-                    </small>
+                    <small>THE WHITE RAVEN'S REST</small>
 
                 </div>
 
@@ -93,10 +82,7 @@
         </header>
 
 
-        <!-- 主要內容 -->
-
         <main class="main-container">
-
 
             <!-- 頁面標題 -->
 
@@ -111,10 +97,8 @@
                 <div class="ornament">◆</div>
 
                 <p>
-
                     每一位駐館旅人，
                     都有一段值得被記錄的故事。
-
                 </p>
 
             </section>
@@ -129,9 +113,7 @@
             </div>
 
 
-            <!-- ======================================= -->
-            <!-- 目前登入員工資訊 -->
-            <!-- ======================================= -->
+            <!-- 員工身分 -->
 
             <section class="identity-card">
 
@@ -149,17 +131,11 @@
 
                 <div class="identity-info">
 
-                    <small>
-                        目前登入人員
-                    </small>
+                    <small>目前登入人員</small>
 
-                    <h3 id="identity-name">
-                        載入中
-                    </h3>
+                    <h3 id="identity-name">載入中</h3>
 
-                    <p id="identity-title">
-                        駐館員工
-                    </p>
+                    <p id="identity-title">駐館員工</p>
 
                     <span id="identity-role"
                           class="role-badge">
@@ -177,9 +153,7 @@
                     </span>
 
                     <span id="identity-status-text">
-
                         未上班
-
                     </span>
 
                 </div>
@@ -187,23 +161,17 @@
             </section>
 
 
-            <!-- ======================================= -->
-            <!-- 個人資料編輯及前臺預覽 -->
-            <!-- ======================================= -->
-
             <div class="profile-layout">
 
 
-                <!-- 左側：個人資料編輯 -->
+                <!-- 個人資料編輯 -->
 
                 <section class="parchment-panel">
 
                     <div class="panel-heading">
 
                         <span class="eyebrow">
-
                             PERSONAL INFORMATION
-
                         </span>
 
                         <h3>
@@ -215,10 +183,8 @@
                         </h3>
 
                         <p>
-
                             建立屬於您的駐館卷宗，
                             讓旅人認識每一位酒館成員。
-
                         </p>
 
                     </div>
@@ -241,12 +207,17 @@
 
                             </h4>
 
+
                             <div class="photo-editor">
 
-                                <div class="photo-frame">
+                                <!-- 可調整構圖的照片畫框 -->
+
+                                <div class="photo-frame crop-frame"
+                                     id="photo-crop-frame">
 
                                     <img id="photo-preview"
                                          alt="角色照片預覽"
+                                         draggable="false"
                                          hidden>
 
                                     <div id="photo-placeholder"
@@ -254,11 +225,38 @@
 
                                         <i class="fa-solid fa-user"></i>
 
-                                        <span>
+                                        <span>尚未設定照片</span>
 
-                                            尚未設定照片
+                                    </div>
 
-                                        </span>
+
+                                    <!-- 裁切輔助線 -->
+
+                                    <div id="crop-guides"
+                                         class="crop-guides"
+                                         aria-hidden="true"
+                                         hidden>
+
+                                        <span class="guide-v guide-v1"></span>
+
+                                        <span class="guide-v guide-v2"></span>
+
+                                        <span class="guide-h guide-h1"></span>
+
+                                        <span class="guide-h guide-h2"></span>
+
+                                    </div>
+
+
+                                    <!-- 拖曳操作提示 -->
+
+                                    <div id="crop-drag-hint"
+                                         class="crop-drag-hint"
+                                         hidden>
+
+                                        <i class="fa-solid fa-arrows-up-down-left-right"></i>
+
+                                        拖曳調整照片
 
                                     </div>
 
@@ -301,8 +299,224 @@
 
                                 </small>
 
+
+                                <!-- ================================= -->
+                                <!-- 照片構圖調整工具 -->
+                                <!-- ================================= -->
+
+                                <div id="photo-crop-controls"
+                                     class="photo-crop-controls"
+                                     hidden>
+
+
+                                    <div class="crop-heading">
+
+                                        <div>
+
+                                            <span class="eyebrow">
+
+                                                PORTRAIT COMPOSITION
+
+                                            </span>
+
+                                            <h5>
+
+                                                <i class="fa-solid fa-sliders"></i>
+
+                                                照片構圖調整
+
+                                            </h5>
+
+                                        </div>
+
+                                        <button type="button"
+                                                id="reset-crop"
+                                                class="secondary-button crop-reset">
+
+                                            <i class="fa-solid fa-rotate-left"></i>
+
+                                            重設
+
+                                        </button>
+
+                                    </div>
+
+
+                                    <p class="crop-description">
+
+                                        使用下方拉桿或直接拖曳照片，
+                                        調整前臺名冊顯示的構圖。
+
+                                    </p>
+
+
+                                    <!-- 水平位置 -->
+
+                                    <div class="crop-control">
+
+                                        <div class="crop-control-header">
+
+                                            <label for="image-position-x">
+
+                                                <i class="fa-solid fa-arrows-left-right"></i>
+
+                                                水平位置
+
+                                            </label>
+
+                                            <output id="image-position-x-value"
+                                                    for="image-position-x">
+
+                                                50%
+
+                                            </output>
+
+                                        </div>
+
+                                        <input type="range"
+                                               id="image-position-x"
+                                               class="crop-slider"
+                                               min="0"
+                                               max="100"
+                                               step="1"
+                                               value="50"
+                                               aria-label="照片水平位置">
+
+                                        <div class="crop-scale">
+
+                                            <span>靠左</span>
+
+                                            <span>置中</span>
+
+                                            <span>靠右</span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- 垂直位置 -->
+
+                                    <div class="crop-control">
+
+                                        <div class="crop-control-header">
+
+                                            <label for="image-position-y">
+
+                                                <i class="fa-solid fa-arrows-up-down"></i>
+
+                                                垂直位置
+
+                                            </label>
+
+                                            <output id="image-position-y-value"
+                                                    for="image-position-y">
+
+                                                50%
+
+                                            </output>
+
+                                        </div>
+
+                                        <input type="range"
+                                               id="image-position-y"
+                                               class="crop-slider"
+                                               min="0"
+                                               max="100"
+                                               step="1"
+                                               value="50"
+                                               aria-label="照片垂直位置">
+
+                                        <div class="crop-scale">
+
+                                            <span>靠上</span>
+
+                                            <span>置中</span>
+
+                                            <span>靠下</span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- 照片縮放 -->
+
+                                    <div class="crop-control">
+
+                                        <div class="crop-control-header">
+
+                                            <label for="image-zoom">
+
+                                                <i class="fa-solid fa-magnifying-glass-plus"></i>
+
+                                                照片縮放
+
+                                            </label>
+
+                                            <output id="image-zoom-value"
+                                                    for="image-zoom">
+
+                                                100%
+
+                                            </output>
+
+                                        </div>
+
+                                        <input type="range"
+                                               id="image-zoom"
+                                               class="crop-slider"
+                                               min="100"
+                                               max="250"
+                                               step="1"
+                                               value="100"
+                                               aria-label="照片縮放比例">
+
+                                        <div class="crop-scale">
+
+                                            <span>原始比例</span>
+
+                                            <span>175%</span>
+
+                                            <span>250%</span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- 輔助線開關 -->
+
+                                    <div class="crop-settings">
+
+                                        <label class="crop-checkbox">
+
+                                            <input type="checkbox"
+                                                   id="show-crop-guides"
+                                                   checked>
+
+                                            顯示構圖輔助線
+
+                                        </label>
+
+                                    </div>
+
+
+                                    <div class="notice">
+
+                                        <i class="fa-solid fa-circle-info"></i>
+
+                                        構圖調整不會破壞原始照片，
+                                        儲存之後即會同步至前臺名冊。
+
+                                    </div>
+
+                                </div>
+
                             </div>
 
+
+                            <!-- 外部圖片網址 -->
 
                             <label class="field-label"
                                    for="image-url">
@@ -327,9 +541,7 @@
                         </div>
 
 
-                        <!-- ================================= -->
-                        <!-- 員工身分資訊 -->
-                        <!-- ================================= -->
+                        <!-- 員工身分 -->
 
                         <div class="form-section">
 
@@ -377,9 +589,7 @@
                         </div>
 
 
-                        <!-- ================================= -->
                         <!-- 自我介紹 -->
-                        <!-- ================================= -->
 
                         <div class="form-section">
 
@@ -391,7 +601,6 @@
 
                             </h4>
 
-
                             <label class="field-label"
                                    for="profile-biography">
 
@@ -399,25 +608,19 @@
 
                             </label>
 
-
                             <textarea id="profile-biography"
                                       rows="12"
                                       maxlength="1500"
                                       placeholder="您來自何處？有著怎樣的故事？又為何選擇駐留於白鴉之憩？"></textarea>
 
-
                             <div class="field-footer">
 
                                 <small>
-
                                     此內容將公開顯示於前臺員工名冊。
-
                                 </small>
 
                                 <small id="biography-counter">
-
                                     0 / 1500
-
                                 </small>
 
                             </div>
@@ -425,9 +628,7 @@
                         </div>
 
 
-                        <!-- ================================= -->
-                        <!-- 角色代表台詞 -->
-                        <!-- ================================= -->
+                        <!-- 代表台詞 -->
 
                         <div class="form-section">
 
@@ -439,26 +640,20 @@
 
                             </h4>
 
-
                             <textarea id="profile-quote"
                                       aria-label="角色代表台詞"
                                       rows="4"
                                       maxlength="300"
                                       placeholder="留下屬於您的代表台詞，或想對旅人說的一句話..."></textarea>
 
-
                             <div class="field-footer">
 
                                 <small>
-
                                     將顯示於前臺角色卡片。
-
                                 </small>
 
                                 <small id="quote-counter">
-
                                     0 / 300
-
                                 </small>
 
                             </div>
@@ -466,9 +661,7 @@
                         </div>
 
 
-                        <!-- ================================= -->
                         <!-- 儲存操作 -->
-                        <!-- ================================= -->
 
                         <div class="form-actions">
 
@@ -482,7 +675,6 @@
 
                             </button>
 
-
                             <button type="submit"
                                     id="save-profile"
                                     class="primary-button">
@@ -495,12 +687,11 @@
 
                         </div>
 
-
                         <div class="notice save-notice">
 
                             <i class="fa-solid fa-circle-info"></i>
 
-                            個人資料儲存後，
+                            個人資料與照片構圖儲存後，
                             將同步更新至官方網站。
                             未儲存的內容不會公開。
 
@@ -511,9 +702,7 @@
                 </section>
 
 
-                <!-- ======================================= -->
-                <!-- 右側：前臺員工名冊預覽 -->
-                <!-- ======================================= -->
+                <!-- 前臺名冊預覽 -->
 
                 <aside class="preview-column">
 
@@ -536,9 +725,7 @@
                             </h3>
 
                             <p>
-
-                                預覽旅人將看到的角色資料。
-
+                                即時預覽旅人將看到的角色照片與資料。
                             </p>
 
                         </div>
@@ -546,40 +733,27 @@
 
                         <article class="staff-preview-card">
 
-
-                            <!-- 角色照片 -->
-
-                            <div class="preview-image-frame">
+                            <div class="preview-image-frame"
+                                 id="public-preview-frame">
 
                                 <img id="preview-image"
                                      alt="員工角色照片"
+                                     draggable="false"
                                      hidden>
-
 
                                 <div id="preview-placeholder"
                                      class="preview-placeholder">
 
                                     <i class="fa-solid fa-user"></i>
 
-                                    <span>
-
-                                        WHITE RAVEN
-
-                                    </span>
+                                    <span>WHITE RAVEN</span>
 
                                 </div>
 
-
-                                <span class="photo-ornament">
-
-                                    ◆
-
-                                </span>
+                                <span class="photo-ornament">◆</span>
 
                             </div>
 
-
-                            <!-- 員工卡片內容 -->
 
                             <div class="preview-content">
 
@@ -590,18 +764,15 @@
 
                                 </span>
 
-
                                 <h3 id="preview-name">
 
                                     員工姓名
 
                                 </h3>
 
-
                                 <p id="preview-en-name"
                                    class="preview-en-name">
                                 </p>
-
 
                                 <div id="preview-service"
                                      class="preview-service off_duty">
@@ -618,13 +789,7 @@
 
                                 </div>
 
-
-                                <div class="ornament">
-
-                                    ◆
-
-                                </div>
-
+                                <div class="ornament">◆</div>
 
                                 <p id="preview-biography"
                                    class="preview-biography">
@@ -632,7 +797,6 @@
                                     尚未設定個人介紹。
 
                                 </p>
-
 
                                 <blockquote id="preview-quote"
                                             class="preview-quote"
@@ -648,7 +812,7 @@
 
                             <i class="fa-solid fa-eye"></i>
 
-                            此處為即時預覽。
+                            照片位置、縮放比例與人物介紹皆會即時預覽，
                             按下儲存後才會更新正式網站。
 
                         </div>
@@ -656,9 +820,7 @@
                     </section>
 
 
-                    <!-- ======================================= -->
                     <!-- 館務快捷入口 -->
-                    <!-- ======================================= -->
 
                     <section class="parchment-panel">
 
@@ -683,9 +845,6 @@
 
                         <div class="shortcut-list">
 
-
-                            <!-- 館務管理室 -->
-
                             <a href="./admin.html"
                                class="shortcut">
 
@@ -693,16 +852,10 @@
 
                                 <div>
 
-                                    <strong>
-
-                                        館務管理室
-
-                                    </strong>
+                                    <strong>館務管理室</strong>
 
                                     <small>
-
                                         上下班、接單與館務管理
-
                                     </small>
 
                                 </div>
@@ -711,8 +864,6 @@
 
                             </a>
 
-
-                            <!-- 員工自主排班 -->
 
                             <a href="./attendance.html"
                                class="shortcut">
@@ -721,16 +872,10 @@
 
                                 <div>
 
-                                    <strong>
-
-                                        駐館出勤名冊
-
-                                    </strong>
+                                    <strong>駐館出勤名冊</strong>
 
                                     <small>
-
                                         登記上班與請假日期
-
                                     </small>
 
                                 </div>
@@ -739,8 +884,6 @@
 
                             </a>
 
-
-                            <!-- 前臺官方網站 -->
 
                             <a href="./index.html"
                                target="_blank"
@@ -751,17 +894,9 @@
 
                                 <div>
 
-                                    <strong>
+                                    <strong>白鴉之憩官方網站</strong>
 
-                                        白鴉之憩官方網站
-
-                                    </strong>
-
-                                    <small>
-
-                                        查看公開員工名冊
-
-                                    </small>
+                                    <small>查看公開員工名冊</small>
 
                                 </div>
 
@@ -780,9 +915,7 @@
         </main>
 
 
-        <!-- ======================================= -->
         <!-- 頁尾 -->
-        <!-- ======================================= -->
 
         <footer class="footer">
 
@@ -794,7 +927,7 @@
 
             <small>
 
-                個人駐館卷宗・館務管理系統
+                個人駐館卷宗・館務管理系統 V1.2
 
             </small>
 
@@ -803,9 +936,7 @@
     </div>
 
 
-    <!-- ======================================= -->
     <!-- Supabase SDK -->
-    <!-- ======================================= -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -815,9 +946,10 @@
     <script src="./js/config.js"></script>
 
 
-    <!-- 個人資料管理系統 -->
+    <!-- 個人資料及照片構圖管理 -->
 
     <script src="./js/profile.js"></script>
 
 </body>
+
 </html>
