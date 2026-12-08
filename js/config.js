@@ -31,7 +31,7 @@ const RAVEN_ACCOUNTS = Object.freeze({
     "綴花": "staff03@white-raven.invalid",
     "貓蟲": "staff04@white-raven.invalid",
     "唯": "staff05@white-raven.invalid",
-    "椎名": "staff06@white-raven.invalid",
+    "椎名葵": "staff06@white-raven.invalid",
     "泉蓮": "staff07@white-raven.invalid",
     "春禾咲": "staff08@white-raven.invalid",
     "林檎子": "staff09@white-raven.invalid"
