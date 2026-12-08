@@ -1438,11 +1438,8 @@
             <p class="text-[11px] text-ink-muted font-display tracking-widest">
                 © 第七星曆 · THE WHITE RAVEN'S REST EORZEA RP TAVERN. ALL RIGHTS RESERVED.
             </p>
-    <!-- ==================== 左下角浮動駐館留聲機（開門前完全隱藏，YouTube IFrame 播放器） ==================== -->
-    <div id="yt-tavern-player-host" aria-hidden="true" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;left:0;overflow:hidden;"></div>
-
-    <!-- ==================== 左下角浮動駐館留聲機（開門前完全隱藏，YouTube IFrame Player API） ==================== -->
-    <div id="yt-ambient-player-host" aria-hidden="true" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;left:0;overflow:hidden;"></div>
+    <!-- 原生 MP3 背景音樂 -->
+    <audio id="tavern-ambient-audio" src="./traveler-song.mp3" preload="metadata" loop></audio>
 
     <div id="bard-music-widget" role="region" aria-label="駐館背景音樂控制器"
         class="tavern-interior-shell bard-music-widget fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-[calc(100vw-2rem)] sm:max-w-xs text-ink transition-all">
@@ -2326,222 +2323,91 @@
             }, { once: true, passive: true });
         })();
 
-        // ==================== YouTube IFrame Player API 駐館背景音樂播放器 ====================
+        // ==================== 原生 MP3 駐館背景音樂播放器 ====================
         (function initTavernMusicPlayer() {
-            const YOUTUBE_SOURCE = 'https://youtu.be/t2rs-OyJ-Q8?si=417b7yJY8WiYufzQ';
-            const TRACK_TITLE = '旅者的旅謠';
-            const TRACK_SUBTITLE = "Brandon Fiechter's Music";
-
-            function extractYouTubeVideoId(input) {
-                if (!input) return '';
-                const trimmed = String(input).trim();
-                if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-                const match = trimmed.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                return match ? match[1] : '';
-            }
-
-            const VIDEO_ID = extractYouTubeVideoId(YOUTUBE_SOURCE) || 't2rs-OyJ-Q8';
-
+            const audio = document.getElementById('tavern-ambient-audio');
             const playBtn = document.getElementById('music-play-btn');
             const playIcon = document.getElementById('music-play-icon');
             const muteBtn = document.getElementById('music-mute-btn');
             const muteIcon = document.getElementById('music-mute-icon');
-            const volumeSlider = document.getElementById('music-volume-slider');
+            const slider = document.getElementById('music-volume-slider');
             const volumeLabel = document.getElementById('music-volume-label');
-            const trackTitleEl = document.getElementById('music-track-title');
             const statusText = document.getElementById('music-status-text');
             const statusDot = document.getElementById('music-status-dot');
+            const title = document.getElementById('music-track-title');
+            const TRACK_TITLE = '旅者的旅謠';
+            title.textContent = TRACK_TITLE;
+            title.title = TRACK_TITLE;
+            let lastVolume = 45;
+            let playAttempt = 0;
 
-            let ytPlayer = null;
-            let isPlayerReady = false;
-            let isPlaying = false;
-            let isMuted = false;
-            let currentVolume = parseInt(volumeSlider.value, 10) || 45;
-            let lastNonZeroVolume = currentVolume > 0 ? currentVolume : 45;
-            let pendingPlayAfterReady = false;
-
-            trackTitleEl.textContent = TRACK_TITLE;
-            trackTitleEl.title = `${TRACK_TITLE} · ${TRACK_SUBTITLE}`;
-
-            function syncMuteIcon() {
-                if (isMuted || currentVolume === 0) {
-                    muteIcon.className = 'fa-solid fa-volume-xmark text-xs text-wax';
-                } else if (currentVolume < 50) {
-                    muteIcon.className = 'fa-solid fa-volume-low text-xs';
-                } else {
-                    muteIcon.className = 'fa-solid fa-volume-high text-xs';
-                }
+            function syncPlayback(message) {
+                const playing = !audio.paused && !audio.ended;
+                playIcon.className = playing
+                    ? 'fa-solid fa-pause text-xs sm:text-sm'
+                    : 'fa-solid fa-play text-xs sm:text-sm ml-0.5';
+                statusDot.className = playing
+                    ? 'w-2 h-2 rounded-full bg-wax animate-pulse shrink-0'
+                    : 'w-2 h-2 rounded-full bg-bronze-dark shrink-0';
+                playBtn.setAttribute('aria-label', playing ? '暫停背景音樂' : '播放背景音樂');
+                statusText.textContent = message || (playing
+                    ? '正在循環演奏《' + TRACK_TITLE + '》'
+                    : '已暫停・點擊播放');
             }
 
-            function syncPlayState(playing, customStatus) {
-                isPlaying = playing;
-                if (playing) {
-                    playIcon.className = 'fa-solid fa-pause text-xs sm:text-sm';
-                    statusDot.className = 'w-2 h-2 rounded-full bg-wax animate-pulse shrink-0';
-                    statusText.textContent = customStatus || '正在循環演奏《旅者的旅謠》';
-                } else {
-                    playIcon.className = 'fa-solid fa-play text-xs sm:text-sm ml-0.5';
-                    statusDot.className = 'w-2 h-2 rounded-full bg-bronze-dark shrink-0';
-                    statusText.textContent = customStatus || '已暫停・點擊播放';
-                }
+            function setVolume(value) {
+                const volume = Math.max(0, Math.min(100, Number(value) || 0));
+                if (volume > 0) lastVolume = volume;
+                audio.volume = volume / 100;
+                audio.muted = volume === 0;
+                slider.value = volume;
+                volumeLabel.textContent = volume + '%';
+                muteIcon.className = volume === 0
+                    ? 'fa-solid fa-volume-xmark text-xs text-wax'
+                    : volume < 50
+                        ? 'fa-solid fa-volume-low text-xs'
+                        : 'fa-solid fa-volume-high text-xs';
+                muteBtn.setAttribute('aria-pressed', String(volume === 0));
             }
 
-            function applyVolumeToPlayer(vol) {
-                currentVolume = Math.max(0, Math.min(100, vol));
-                volumeSlider.value = currentVolume;
-                volumeLabel.textContent = `${currentVolume}%`;
-
-                if (currentVolume > 0) {
-                    lastNonZeroVolume = currentVolume;
-                    isMuted = false;
-                } else {
-                    isMuted = true;
-                }
-                syncMuteIcon();
-
-                if (isPlayerReady && ytPlayer) {
-                    try {
-                        if (currentVolume === 0) {
-                            ytPlayer.mute();
-                        } else {
-                            ytPlayer.unMute();
-                            ytPlayer.setVolume(currentVolume);
-                        }
-                    } catch (err) {}
-                }
-            }
-
-            window.startTavernAmbientMusic = function() {
-                if (!isPlayerReady || !ytPlayer) {
-                    pendingPlayAfterReady = true;
-                    syncPlayState(true, '正在連接留聲機⋯⋯');
-                    return;
-                }
+            window.startTavernAmbientMusic = async function () {
+                const attempt = ++playAttempt;
                 try {
-                    if (!isMuted && currentVolume > 0) {
-                        ytPlayer.unMute();
-                        ytPlayer.setVolume(currentVolume);
-                    }
-                    ytPlayer.playVideo();
-                    syncPlayState(true, '正在循環演奏《旅者的旅謠》');
-                } catch (err) {}
-            };
-
-            // 載入 YouTube IFrame Player API
-            const ytScript = document.createElement('script');
-            ytScript.src = 'https://www.youtube.com/iframe_api';
-            ytScript.async = true;
-            ytScript.onerror = () => {
-                statusText.textContent = '無法載入 YouTube 音訊元件';
-            };
-            document.head.appendChild(ytScript);
-
-            window.onYouTubeIframeAPIReady = function() {
-                try {
-                    ytPlayer = new YT.Player('yt-ambient-player-host', {
-                        height: '1',
-                        width: '1',
-                        videoId: VIDEO_ID,
-                        playerVars: {
-                            autoplay: 0,
-                            controls: 0,
-                            loop: 1,
-                            playlist: VIDEO_ID,
-                            rel: 0,
-                            modestbranding: 1,
-                            playsinline: 1
-                        },
-                        events: {
-                            onReady: (event) => {
-                                isPlayerReady = true;
-                                event.target.setVolume(currentVolume);
-                                if (isMuted || currentVolume === 0) {
-                                    event.target.mute();
-                                } else {
-                                    event.target.unMute();
-                                }
-                                if (pendingPlayAfterReady) {
-                                    pendingPlayAfterReady = false;
-                                    event.target.playVideo();
-                                }
-                            },
-                            onStateChange: (event) => {
-                                if (typeof YT !== 'undefined' && YT.PlayerState) {
-                                    if (event.data === YT.PlayerState.PLAYING) {
-                                        syncPlayState(true, '正在循環演奏《旅者的旅謠》');
-                                    } else if (event.data === YT.PlayerState.PAUSED) {
-                                        syncPlayState(false, '已暫停・點擊播放');
-                                    } else if (event.data === YT.PlayerState.BUFFERING) {
-                                        statusText.textContent = '正在載入《旅者的旅謠》⋯⋯';
-                                    } else if (event.data === YT.PlayerState.ENDED) {
-                                        event.target.seekTo(0);
-                                        event.target.playVideo();
-                                    }
-                                }
-                            },
-                            onError: () => {
-                                syncPlayState(false, '此影片目前無法於內嵌播放器播放');
-                                showToast('背景音樂影片無法載入，請確認網路或影片嵌入權限');
-                            }
-                        }
-                    });
-                } catch (err) {
-                    statusText.textContent = '留聲機初始化失敗';
+                    await audio.play();
+                    if (attempt === playAttempt) syncPlayback();
+                } catch (error) {
+                    if (attempt !== playAttempt) return;
+                    syncPlayback(error.name === 'NotAllowedError'
+                        ? '請點擊播放以啟動音樂'
+                        : '音樂無法播放・請確認 MP3 檔案');
                 }
             };
 
-            playBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-
-                if (!isPlayerReady || !ytPlayer) {
-                    pendingPlayAfterReady = !pendingPlayAfterReady;
-                    if (pendingPlayAfterReady) {
-                        syncPlayState(true, '正在連接留聲機⋯⋯');
-                    } else {
-                        syncPlayState(false, '已取消載入・點擊播放');
-                    }
-                    return;
-                }
-
-                try {
-                    if (isPlaying) {
-                        ytPlayer.pauseVideo();
-                        syncPlayState(false, '已暫停・點擊播放');
-                    } else {
-                        window.startTavernAmbientMusic();
-                    }
-                } catch (err) {
-                    showToast('無法切換播放狀態，請稍後再試');
-                }
-            });
-
-            muteBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (!isMuted && currentVolume > 0) {
-                    lastNonZeroVolume = currentVolume;
-                    isMuted = true;
-                    currentVolume = 0;
-                    volumeSlider.value = 0;
-                    volumeLabel.textContent = '0%';
-                    syncMuteIcon();
-                    if (isPlayerReady && ytPlayer) {
-                        try { ytPlayer.mute(); } catch (err) {}
-                    }
-                    showToast('已將酒館背景音樂靜音');
+            playBtn.addEventListener('click', event => {
+                event.stopPropagation();
+                if (!audio.paused) {
+                    ++playAttempt;
+                    audio.pause();
                 } else {
-                    const restoreVol = lastNonZeroVolume > 0 ? lastNonZeroVolume : 45;
-                    isMuted = false;
-                    applyVolumeToPlayer(restoreVol);
-                    showToast(`已恢復酒館背景音樂（${restoreVol}%）`);
+                    window.startTavernAmbientMusic();
                 }
             });
 
-            volumeSlider.addEventListener('input', (e) => {
-                const nextVol = parseInt(e.target.value, 10);
-                applyVolumeToPlayer(nextVol);
+            muteBtn.addEventListener('click', event => {
+                event.stopPropagation();
+                setVolume(audio.muted || audio.volume === 0 ? lastVolume : 0);
             });
 
-            syncMuteIcon();
+            slider.addEventListener('input', () => setVolume(slider.value));
+            audio.addEventListener('playing', () => syncPlayback());
+            audio.addEventListener('pause', () => syncPlayback());
+            audio.addEventListener('waiting', () => {
+                if (!audio.paused) syncPlayback('正在載入音樂⋯⋯');
+            });
+            audio.addEventListener('error', () => {
+                syncPlayback('音樂載入失敗・請確認 MP3 檔案');
+            });
+            setVolume(slider.value);
         })();
     </script>
 
