@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -13,343 +16,784 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/admin.css">
+    <link rel="stylesheet"
+          href="./css/admin.css">
+
 </head>
 
 <body>
 
+    <!-- ========================================= -->
+    <!-- 系統載入畫面 -->
+    <!-- ========================================= -->
+
     <div id="loading-screen">
+
         <i class="fa-solid fa-crow"></i>
+
         <h2>白鴉之憩</h2>
+
         <p>正在開啟館務卷宗...</p>
+
     </div>
 
+
+    <!-- ========================================= -->
+    <!-- 館務管理系統 -->
+    <!-- ========================================= -->
+
     <div id="admin-app" hidden>
+
+
+        <!-- 手機選單 -->
 
         <button id="mobile-menu"
                 class="mobile-menu"
                 type="button"
                 aria-label="開啟選單">
+
             <i class="fa-solid fa-bars"></i>
+
         </button>
 
-        <aside id="sidebar" class="sidebar">
+
+        <!-- ===================================== -->
+        <!-- 左側導覽選單 -->
+        <!-- ===================================== -->
+
+        <aside id="sidebar"
+               class="sidebar">
+
+
+            <!-- 酒館品牌 -->
 
             <div class="brand">
+
                 <i class="fa-solid fa-crow brand-icon"></i>
+
                 <h1>白鴉之憩</h1>
+
                 <p>THE WHITE RAVEN'S REST</p>
+
                 <div class="ornament">◆</div>
+
                 <h2>館務管理室</h2>
+
             </div>
+
+
+            <!-- 登入員工資訊 -->
 
             <div class="staff-session">
+
                 <div class="session-avatar">
+
                     <i class="fa-solid fa-user"></i>
+
                 </div>
+
                 <div>
-                    <strong id="session-name">載入中</strong>
+
+                    <strong id="session-name">
+                        載入中
+                    </strong>
+
                     <small id="session-role"></small>
+
                 </div>
+
             </div>
 
-            <div class="nav-label">館務卷宗</div>
+
+            <div class="nav-label">
+                館務卷宗
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- 主要導覽按鈕 -->
+            <!-- ================================= -->
 
             <nav class="navigation">
 
-    <button type="button"
-            onclick="window.location.href='./attendance.html'">
 
-        <i class="fa-solid fa-calendar-check"></i>
+                <!-- 館務總覽 -->
 
-        駐館出勤名冊
-</button>
+                <button type="button"
+                        data-page="dashboard"
+                        class="active">
 
-                <button data-page="dashboard" class="active">
                     <i class="fa-solid fa-gauge"></i>
+
                     館務總覽
+
                 </button>
 
-                <button data-page="orders">
+
+                <!-- 個人資料設定 -->
+
+                <button type="button"
+                        onclick="window.location.href='./profile.html'">
+
+                    <i class="fa-solid fa-id-card"></i>
+
+                    個人資料設定
+
+                </button>
+
+
+                <!-- 員工自主排班 -->
+
+                <button type="button"
+                        onclick="window.location.href='./attendance.html'">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                    駐館出勤名冊
+
+                </button>
+
+
+                <!-- 訂單管理 -->
+
+                <button type="button"
+                        data-page="orders">
+
                     <i class="fa-solid fa-scroll"></i>
+
                     訂單管理
+
                     <span id="pending-badge"
-                          class="nav-badge">0</span>
+                          class="nav-badge">
+
+                        0
+
+                    </span>
+
                 </button>
 
-                <button data-page="reservations">
+
+                <!-- 席位預約 -->
+
+                <button type="button"
+                        data-page="reservations">
+
                     <i class="fa-solid fa-calendar-days"></i>
+
                     席位預約
+
                 </button>
 
-                <button data-page="menu" data-admin hidden>
+
+                <!-- 菜單管理 -->
+
+                <button type="button"
+                        data-page="menu"
+                        data-admin
+                        hidden>
+
                     <i class="fa-solid fa-book-open"></i>
+
                     珍饈酒單管理
+
                 </button>
 
-                <button data-page="staff" data-admin hidden>
+
+                <!-- 員工管理 -->
+
+                <button type="button"
+                        data-page="staff"
+                        data-admin
+                        hidden>
+
                     <i class="fa-solid fa-users"></i>
+
                     駐館人員管理
+
                 </button>
 
-                <button data-page="accounts" data-owner hidden>
+
+                <!-- 帳號權限 -->
+
+                <button type="button"
+                        data-page="accounts"
+                        data-owner
+                        hidden>
+
                     <i class="fa-solid fa-shield-halved"></i>
+
                     帳號權限管理
+
                 </button>
 
-                <button data-page="logs" data-admin hidden>
+
+                <!-- 操作紀錄 -->
+
+                <button type="button"
+                        data-page="logs"
+                        data-admin
+                        hidden>
+
                     <i class="fa-solid fa-clock-rotate-left"></i>
+
                     館務操作紀錄
+
                 </button>
 
             </nav>
+
+
+            <!-- 側邊選單底部 -->
 
             <div class="sidebar-bottom">
 
                 <a href="./index.html"
                    target="_blank"
                    rel="noopener">
+
                     <i class="fa-solid fa-house"></i>
+
                     前往酒館網站
+
                 </a>
 
-                <button id="logout-button">
+
+                <button id="logout-button"
+                        type="button">
+
                     <i class="fa-solid fa-right-from-bracket"></i>
+
                     登出館務管理室
+
                 </button>
 
             </div>
 
         </aside>
 
+
+        <!-- ===================================== -->
+        <!-- 主要內容區域 -->
+        <!-- ===================================== -->
+
         <main class="main-content">
+
+
+            <!-- 頂部工具列 -->
 
             <header class="topbar">
 
                 <div>
-                    <div class="eyebrow">Tavern Administration</div>
-                    <h1 id="page-title">館務總覽</h1>
+
+                    <div class="eyebrow">
+
+                        Tavern Administration
+
+                    </div>
+
+                    <h1 id="page-title">
+
+                        館務總覽
+
+                    </h1>
+
                 </div>
+
 
                 <div class="topbar-actions">
 
                     <button id="sound-button"
+                            type="button"
                             class="button secondary">
+
                         <i class="fa-solid fa-bell"></i>
+
                         啟用通知音
+
                     </button>
 
+
                     <button id="refresh-button"
+                            type="button"
                             class="button secondary">
+
                         <i class="fa-solid fa-rotate"></i>
+
                         重新整理
+
                     </button>
 
                 </div>
 
             </header>
 
-            <section id="page-dashboard" class="page">
+
+            <!-- ================================= -->
+            <!-- 01. 館務總覽 -->
+            <!-- ================================= -->
+
+            <section id="page-dashboard"
+                     class="page">
+
+
+                <!-- 歡迎資訊 -->
 
                 <div class="welcome-panel">
-                    <div class="eyebrow">Welcome Back</div>
-                    <h2 id="welcome-message">歡迎回到白鴉之憩</h2>
-                    <p>願爐火長明，願每一位旅人皆能獲得安歇。</p>
+
+                    <div class="eyebrow">
+
+                        Welcome Back
+
+                    </div>
+
+                    <h2 id="welcome-message">
+
+                        歡迎回到白鴉之憩
+
+                    </h2>
+
+                    <p>
+
+                        願爐火長明，
+                        願每一位旅人皆能獲得安歇。
+
+                    </p>
+
                 </div>
+
+
+                <!--
+                    員工上下班操作區
+                    由 js/duty.js 自動建立。
+
+                    包含：
+                    上班
+                    忙碌中
+                    下班
+                    前臺員工狀態同步
+                -->
+
+
+                <!-- 營運統計 -->
 
                 <div class="stats-grid">
 
+
                     <article class="stat-card">
+
                         <i class="fa-solid fa-scroll"></i>
+
                         <span>待接取訂單</span>
-                        <strong id="stat-pending">0</strong>
+
+                        <strong id="stat-pending">
+
+                            0
+
+                        </strong>
+
                     </article>
 
+
                     <article class="stat-card">
+
                         <i class="fa-solid fa-hourglass-half"></i>
+
                         <span>處理中訂單</span>
-                        <strong id="stat-accepted">0</strong>
+
+                        <strong id="stat-accepted">
+
+                            0
+
+                        </strong>
+
                     </article>
 
+
                     <article class="stat-card">
+
                         <i class="fa-solid fa-circle-check"></i>
+
                         <span>今日完成訂單</span>
-                        <strong id="stat-completed">0</strong>
+
+                        <strong id="stat-completed">
+
+                            0
+
+                        </strong>
+
                     </article>
 
+
                     <article class="stat-card">
+
                         <i class="fa-solid fa-coins"></i>
+
                         <span>今日完成營收</span>
-                        <strong id="stat-revenue">0 Gil</strong>
+
+                        <strong id="stat-revenue">
+
+                            0 Gil
+
+                        </strong>
+
                     </article>
 
                 </div>
 
+
+                <!-- 最新訂單 -->
+
                 <article class="panel">
+
                     <div class="panel-heading">
+
                         <h2>最新待接訂單</h2>
-                        <button class="button secondary"
+
+                        <button type="button"
+                                class="button secondary"
                                 data-go="orders">
+
                             查看全部訂單
+
                         </button>
+
                     </div>
+
                     <div id="dashboard-orders"></div>
+
                 </article>
 
             </section>
 
-            <section id="page-orders" class="page" hidden>
+
+            <!-- ================================= -->
+            <!-- 02. 訂單管理 -->
+            <!-- ================================= -->
+
+            <section id="page-orders"
+                     class="page"
+                     hidden>
 
                 <div class="panel">
 
                     <div class="panel-heading">
+
                         <h2>旅人點餐卷宗</h2>
+
                         <span class="eyebrow">
+
                             Order Management
+
                         </span>
+
                     </div>
+
 
                     <div class="toolbar">
 
                         <select id="order-filter">
-                            <option value="all">全部訂單</option>
-                            <option value="pending">待接單</option>
-                            <option value="accepted">處理中</option>
-                            <option value="completed">已完成</option>
-                            <option value="cancelled">已取消</option>
+
+                            <option value="all">
+
+                                全部訂單
+
+                            </option>
+
+                            <option value="pending">
+
+                                待接單
+
+                            </option>
+
+                            <option value="accepted">
+
+                                處理中
+
+                            </option>
+
+                            <option value="completed">
+
+                                已完成
+
+                            </option>
+
+                            <option value="cancelled">
+
+                                已取消
+
+                            </option>
+
                         </select>
+
 
                         <input id="order-search"
                                placeholder="搜尋訂單編號或旅人名稱">
 
                     </div>
 
-                    <div id="orders-list" class="cards-grid"></div>
+
+                    <div id="orders-list"
+                         class="cards-grid">
+
+                    </div>
 
                 </div>
 
             </section>
 
-            <section id="page-reservations" class="page" hidden>
+
+            <!-- ================================= -->
+            <!-- 03. 席位預約 -->
+            <!-- ================================= -->
+
+            <section id="page-reservations"
+                     class="page"
+                     hidden>
 
                 <div class="panel">
 
                     <div class="panel-heading">
+
                         <h2>席位預約契書</h2>
+
                         <span class="eyebrow">
+
                             Reservations
+
                         </span>
+
                     </div>
 
+
                     <div class="toolbar">
+
                         <select id="reservation-filter">
-                            <option value="all">全部預約</option>
-                            <option value="pending">待確認</option>
-                            <option value="confirmed">已確認</option>
-                            <option value="completed">已完成</option>
-                            <option value="cancelled">已取消</option>
+
+                            <option value="all">
+
+                                全部預約
+
+                            </option>
+
+                            <option value="pending">
+
+                                待確認
+
+                            </option>
+
+                            <option value="confirmed">
+
+                                已確認
+
+                            </option>
+
+                            <option value="completed">
+
+                                已完成
+
+                            </option>
+
+                            <option value="cancelled">
+
+                                已取消
+
+                            </option>
+
                         </select>
+
 
                         <input id="reservation-search"
                                placeholder="搜尋預約人名稱">
+
                     </div>
 
+
                     <div id="reservations-list"
-                         class="cards-grid"></div>
+                         class="cards-grid">
+
+                    </div>
 
                 </div>
 
             </section>
 
-            <section id="page-menu" class="page" hidden>
+
+            <!-- ================================= -->
+            <!-- 04. 珍饈酒單管理 -->
+            <!-- ================================= -->
+
+            <section id="page-menu"
+                     class="page"
+                     hidden>
 
                 <div class="panel">
 
                     <div class="panel-heading">
+
                         <h2>珍饈酒單名冊</h2>
+
                         <button id="add-menu"
+                                type="button"
                                 class="button primary">
+
                             <i class="fa-solid fa-plus"></i>
+
                             新增餐點
+
                         </button>
+
                     </div>
+
 
                     <div class="toolbar">
 
                         <select id="menu-filter">
-                            <option value="all">全部分類</option>
+
+                            <option value="all">
+
+                                全部分類
+
+                            </option>
+
                         </select>
 
+
                         <select id="availability-filter">
-                            <option value="all">全部狀態</option>
-                            <option value="true">已上架</option>
-                            <option value="false">已下架</option>
+
+                            <option value="all">
+
+                                全部狀態
+
+                            </option>
+
+                            <option value="true">
+
+                                已上架
+
+                            </option>
+
+                            <option value="false">
+
+                                已下架
+
+                            </option>
+
                         </select>
+
 
                         <input id="menu-search"
                                placeholder="搜尋餐點">
 
                     </div>
 
+
                     <div id="menu-list"
-                         class="management-grid"></div>
+                         class="management-grid">
+
+                    </div>
 
                 </div>
 
             </section>
 
-            <section id="page-staff" class="page" hidden>
+
+            <!-- ================================= -->
+            <!-- 05. 駐館人員管理 -->
+            <!-- ================================= -->
+
+            <section id="page-staff"
+                     class="page"
+                     hidden>
 
                 <div class="panel">
 
                     <div class="panel-heading">
+
                         <h2>駐館人員名冊</h2>
 
+
                         <button id="add-staff"
+                                type="button"
                                 class="button primary">
+
                             <i class="fa-solid fa-user-plus"></i>
+
                             新增員工資料
+
                         </button>
+
                     </div>
 
+
                     <p class="muted">
-                        管理員工肖像、介紹、服務狀態與前台排列順序。
+
+                        管理員工肖像、介紹、服務狀態與前臺排列順序。
+
+                        店長可協助員工修改個人資料及上下班狀態。
+
                     </p>
+
 
                     <div id="staff-list"
-                         class="management-grid"></div>
+                         class="management-grid">
+
+                    </div>
 
                 </div>
 
             </section>
 
-            <section id="page-accounts" class="page" hidden>
+
+            <!-- ================================= -->
+            <!-- 06. 員工帳號與權限 -->
+            <!-- ================================= -->
+
+            <section id="page-accounts"
+                     class="page"
+                     hidden>
 
                 <div class="panel">
 
                     <div class="panel-heading">
+
                         <h2>員工帳號與權限</h2>
+
                     </div>
+
 
                     <p class="muted">
+
                         變更既有帳號的系統權限與啟用狀態。
-                        新增登入帳號及重設密碼須透過 Supabase Authentication。
+
+                        新增登入帳號及重設密碼須透過
+                        Supabase Authentication。
+
                     </p>
+
 
                     <div class="table-responsive">
 
                         <table>
 
                             <thead>
+
                                 <tr>
+
                                     <th>員工名稱</th>
+
                                     <th>系統權限</th>
+
                                     <th>帳號狀態</th>
+
                                     <th>操作</th>
+
                                 </tr>
+
                             </thead>
 
-                            <tbody id="accounts-list"></tbody>
+                            <tbody id="accounts-list">
+
+                            </tbody>
 
                         </table>
 
@@ -359,26 +803,48 @@
 
             </section>
 
-            <section id="page-logs" class="page" hidden>
+
+            <!-- ================================= -->
+            <!-- 07. 館務操作紀錄 -->
+            <!-- ================================= -->
+
+            <section id="page-logs"
+                     class="page"
+                     hidden>
 
                 <div class="panel">
 
                     <div class="panel-heading">
+
                         <h2>館務操作紀錄</h2>
+
                     </div>
+
 
                     <div class="table-responsive">
 
                         <table>
+
                             <thead>
+
                                 <tr>
+
                                     <th>時間</th>
+
                                     <th>操作人員</th>
+
                                     <th>操作項目</th>
+
                                     <th>資料編號</th>
+
                                 </tr>
+
                             </thead>
-                            <tbody id="logs-list"></tbody>
+
+                            <tbody id="logs-list">
+
+                            </tbody>
+
                         </table>
 
                     </div>
@@ -387,8 +853,13 @@
 
             </section>
 
+
+            <!-- 頁尾 -->
+
             <footer class="main-footer">
+
                 THE WHITE RAVEN'S REST · TAVERN ADMINISTRATION
+
             </footer>
 
         </main>
@@ -396,37 +867,59 @@
     </div>
 
 
+    <!-- ========================================= -->
     <!-- 共用編輯視窗 -->
+    <!-- ========================================= -->
 
-    <dialog id="editor-dialog" class="editor-dialog">
+    <dialog id="editor-dialog"
+            class="editor-dialog">
+
 
         <div class="dialog-heading">
-            <h2 id="dialog-title">編輯資料</h2>
+
+            <h2 id="dialog-title">
+
+                編輯資料
+
+            </h2>
+
 
             <button id="close-dialog"
                     class="icon-button"
                     type="button"
                     aria-label="關閉">
+
                 <i class="fa-solid fa-xmark"></i>
+
             </button>
+
         </div>
+
 
         <form id="editor-form">
 
-            <div id="editor-fields"></div>
+            <div id="editor-fields">
+
+            </div>
+
 
             <div class="dialog-actions">
 
                 <button id="cancel-dialog"
                         type="button"
                         class="button secondary">
+
                     取消
+
                 </button>
+
 
                 <button id="save-editor"
                         type="submit"
                         class="button primary">
+
                     儲存資料
+
                 </button>
 
             </div>
@@ -436,24 +929,40 @@
     </dialog>
 
 
+    <!-- ========================================= -->
     <!-- 系統通知 -->
+    <!-- ========================================= -->
 
     <div id="toast"
          class="toast"
          role="status"
          aria-live="polite">
+
     </div>
 
 
-    <!-- Supabase -->
+    <!-- ========================================= -->
+    <!-- Supabase SDK -->
+    <!-- ========================================= -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+
+    <!-- 白鴉之憩資料庫設定 -->
+
     <script src="./js/config.js"></script>
 
-<script src="./js/admin.js"></script>
 
-<script src="./js/duty.js"></script>
+    <!-- 原有館務管理系統 -->
+
+    <script src="./js/admin.js"></script>
+
+
+    <!-- 員工上下班快速開關 -->
+
+    <script src="./js/duty.js"></script>
+
 
 </body>
+
 </html>
