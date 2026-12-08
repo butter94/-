@@ -1577,6 +1577,15 @@ const staffGrid = staffSection?.querySelector(".grid");
 
         const imageURL = safeURL(person.image_url);
 
+        const cropValue = (value, min, max, fallback) => {
+            const n = value == null ? fallback : Number(value);
+            return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+        };
+        const x = cropValue(person.image_position_x, 0, 100, 50);
+        const y = cropValue(person.image_position_y, 0, 100, 50);
+        const zoom = cropValue(person.image_zoom, 100, 250, 100) / 100;
+
+
         const status = [
             "available",
             "busy",
@@ -1601,6 +1610,7 @@ const staffGrid = staffSection?.querySelector(".grid");
                     src="${E(imageURL)}"
                     alt="${E(person.name)}"
                     class="w-full h-full object-cover"
+                    style="object-position: ${x}% ${y}%; transform-origin: ${x}% ${y}%; transform: scale(${zoom});"
                     loading="lazy"
                 >
 
@@ -1713,6 +1723,9 @@ const staffGrid = staffSection?.querySelector(".grid");
                         biography,
                         quote,
                         image_url,
+                        image_position_x,
+                        image_position_y,
+                        image_zoom,
                         service_status,
                         sort_order
                     `)
