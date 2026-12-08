@@ -26,14 +26,14 @@ const ravenDB = window.supabase.createClient(
 
 const RAVEN_ACCOUNTS = Object.freeze({
     "希珞": "owner@white-raven.invalid",
-    "嘟龍": "staff01@white-raven.invalid",
+    "嘟籠": "staff01@white-raven.invalid",
     "森上梅有前": "staff02@white-raven.invalid",
     "綴花": "staff03@white-raven.invalid",
     "貓蟲": "staff04@white-raven.invalid",
     "唯": "staff05@white-raven.invalid",
     "椎名葵": "staff06@white-raven.invalid",
     "泉蓮": "staff07@white-raven.invalid",
-    "春禾咲": "staff08@white-raven.invalid",
+    "春和咲": "staff08@white-raven.invalid",
     "林檎子": "staff09@white-raven.invalid"
 });
 
