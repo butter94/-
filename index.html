@@ -2040,7 +2040,7 @@
                 return;
             }
             const itemsText = entries.map(e => `${e.item.name} ×${e.qty}`).join('、');
-            const rpCommand = `/say 您好！這裡是奧汀海霧村 10區 7號「白鴉之憩」的點餐單：${itemsText}，共計 ${totalGilEl.textContent}，麻煩您了！`;
+            const rpCommand = `/say 您好！我需要 ${itemsText}，共計 ${totalGilEl.textContent}，麻煩您了！`;
 
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(rpCommand)
