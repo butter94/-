@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>駐館出勤名冊 | 白鴉之憩</title>
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="./css/attendance.css">
+</head>
+
+<body>
+
+    <!-- 載入畫面 -->
+
+    <div id="loading-screen">
+
+        <i class="fa-solid fa-crow"></i>
+
+        <h2>白鴉之憩</h2>
+
+        <p>正在查閱駐館出勤名冊...</p>
+
+    </div>
+
+
+    <!-- 排班管理系統 -->
+
+    <div id="attendance-app" hidden>
+
+        <!-- 頂部導覽 -->
+
+        <header class="topbar">
+
+            <div class="brand">
+
+                <i class="fa-solid fa-crow"></i>
+
+                <div>
+
+                    <h1>白鴉之憩</h1>
+
+                    <small>
+                        THE WHITE RAVEN'S REST
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="header-actions">
+
+                <a href="./admin.html"
+                   class="return-button">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    返回館務管理室
+
+                </a>
+
+                <button id="logout-btn"
+                        class="secondary-button">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    登出
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <main class="main-container">
+
+
+            <!-- 頁面標題 -->
+
+            <section class="page-heading">
+
+                <span class="eyebrow">
+                    TAVERN STAFF SCHEDULE
+                </span>
+
+                <h2>駐館出勤名冊</h2>
+
+                <div class="ornament">◆</div>
+
+                <p>
+                    自主登記出勤日期，
+                    共同維護酒館營運秩序。
+                </p>
+
+            </section>
+
+
+            <!-- 登入員工資訊 -->
+
+            <section class="session-card">
+
+                <div class="session-avatar">
+
+                    <i class="fa-solid fa-user"></i>
+
+                </div>
+
+                <div class="session-info">
+
+                    <small>目前登入人員</small>
+
+                    <strong id="staff-name">
+                        載入中
+                    </strong>
+
+                    <span id="staff-role">
+                        員工
+                    </span>
+
+                </div>
+
+                <div class="session-status">
+
+                    <span class="online-dot"></span>
+
+                    已登入
+
+                </div>
+
+            </section>
+
+
+            <!-- 分頁切換 -->
+
+            <nav class="schedule-tabs">
+
+                <button class="tab-button active"
+                        data-tab="personal">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                    個人排班
+
+                </button>
+
+                <button class="tab-button"
+                        data-tab="overview">
+
+                    <i class="fa-solid fa-users"></i>
+
+                    全員排班總覽
+
+                </button>
+
+                <button class="tab-button"
+                        data-tab="settings"
+                        id="owner-settings-tab"
+                        hidden>
+
+                    <i class="fa-solid fa-gear"></i>
+
+                    營業日管理
+
+                </button>
+
+            </nav>
+
+
+            <!-- 月份控制 -->
+
+            <section class="month-navigation">
+
+                <button id="prev-month"
+                        aria-label="上個月">
+
+                    <i class="fa-solid fa-chevron-left"></i>
+
+                </button>
+
+                <h3 id="month-title">
+                    載入中
+                </h3>
+
+                <button id="next-month"
+                        aria-label="下個月">
+
+                    <i class="fa-solid fa-chevron-right"></i>
+
+                </button>
+
+            </section>
+
+            <div class="month-actions">
+
+                <button id="today-btn"
+                        class="secondary-button">
+
+                    <i class="fa-solid fa-calendar-day"></i>
+
+                    返回本月
+
+                </button>
+
+                <button id="refresh-btn"
+                        class="secondary-button">
+
+                    <i class="fa-solid fa-rotate"></i>
+
+                    重新整理
+
+                </button>
+
+            </div>
+
+
+            <!-- 系統訊息 -->
+
+            <div id="system-message"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+
+            <!-- ============================= -->
+            <!-- 個人排班 -->
+            <!-- ============================= -->
+
+            <section id="panel-personal"
+                     class="tab-panel">
+
+
+                <!-- 個人排班統計 -->
+
+                <div class="stats-grid">
+
+                    <article class="stat-card work">
+
+                        <i class="fa-solid fa-calendar-check"></i>
+
+                        <strong id="stat-work">0</strong>
+
+                        <span>預定上班</span>
+
+                    </article>
+
+                    <article class="stat-card leave">
+
+                        <i class="fa-solid fa-calendar-xmark"></i>
+
+                        <strong id="stat-leave">0</strong>
+
+                        <span>預定請假</span>
+
+                    </article>
+
+                    <article class="stat-card maybe">
+
+                        <i class="fa-solid fa-circle-question"></i>
+
+                        <strong id="stat-maybe">0</strong>
+
+                        <span>尚未確定</span>
+
+                    </article>
+
+                    <article class="stat-card neutral">
+
+                        <i class="fa-solid fa-calendar"></i>
+
+                        <strong id="stat-empty">0</strong>
+
+                        <span>尚未登記</span>
+
+                    </article>
+
+                </div>
+
+
+                <!-- 個人排班月曆 -->
+
+                <section class="parchment-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>
+
+                            <i class="fa-solid fa-calendar-days"></i>
+
+                            個人排班月曆
+
+                        </h3>
+
+                        <p>
+                            點選日期即可設定出勤狀態。
+                        </p>
+
+                    </div>
+
+
+                    <div class="calendar-legend">
+
+                        <span class="legend work">
+                            上班
+                        </span>
+
+                        <span class="legend leave">
+                            請假
+                        </span>
+
+                        <span class="legend maybe">
+                            未確定
+                        </span>
+
+                        <span class="legend neutral">
+                            未登記
+                        </span>
+
+                        <span class="legend closed">
+                            不營業
+                        </span>
+
+                        <span class="legend locked">
+                            已鎖定
+                        </span>
+
+                    </div>
+
+
+                    <!-- 星期標題 -->
+
+                    <div class="calendar-weekdays">
+
+                        <span>日</span>
+                        <span>一</span>
+                        <span>二</span>
+                        <span>三</span>
+                        <span>四</span>
+                        <span>五</span>
+                        <span>六</span>
+
+                    </div>
+
+
+                    <!-- 月曆內容 -->
+
+                    <div id="calendar-grid"
+                         class="calendar-grid">
+                    </div>
+
+                </section>
+
+
+                <!-- 快速排班 -->
+
+                <section class="parchment-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>
+
+                            <i class="fa-solid fa-list-check"></i>
+
+                            快速排班
+
+                        </h3>
+
+                        <p>
+                            一次設定指定期間的出勤狀態。
+                            已鎖定及非營業日將略過。
+                        </p>
+
+                    </div>
+
+                    <form id="bulk-form">
+
+                        <div class="form-grid">
+
+                            <label>
+
+                                開始日期
+
+                                <input type="date"
+                                       id="bulk-start"
+                                       required>
+
+                            </label>
+
+                            <label>
+
+                                結束日期
+
+                                <input type="date"
+                                       id="bulk-end"
+                                       required>
+
+                            </label>
+
+                            <label>
+
+                                出勤狀態
+
+                                <select id="bulk-status">
+
+                                    <option value="work">
+                                        上班
+                                    </option>
+
+                                    <option value="leave">
+                                        請假
+                                    </option>
+
+                                    <option value="maybe">
+                                        未確定
+                                    </option>
+
+                                    <option value="none">
+                                        清除登記
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                        </div>
+
+                        <button type="submit"
+                                class="primary-button">
+
+                            <i class="fa-solid fa-feather-pointed"></i>
+
+                            套用快速排班
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+            </section>
+
+
+            <!-- ============================= -->
+            <!-- 全員排班總覽 -->
+            <!-- ============================= -->
+
+            <section id="panel-overview"
+                     class="tab-panel"
+                     hidden>
+
+                <section class="parchment-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>
+
+                            <i class="fa-solid fa-users"></i>
+
+                            全員出勤總覽
+
+                        </h3>
+
+                        <p>
+                            查看所有駐館人員的排班紀錄。
+                        </p>
+
+                    </div>
+
+                    <div class="calendar-legend">
+
+                        <span class="legend work">
+                            上班
+                        </span>
+
+                        <span class="legend leave">
+                            請假
+                        </span>
+
+                        <span class="legend maybe">
+                            未確定
+                        </span>
+
+                        <span class="legend neutral">
+                            未登記
+                        </span>
+
+                    </div>
+
+                    <div class="table-scroll">
+
+                        <table id="overview-table"
+                               class="schedule-table">
+
+                            <thead id="overview-head"></thead>
+
+                            <tbody id="overview-body"></tbody>
+
+                            <tfoot id="overview-foot"></tfoot>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 人力不足警示 -->
+
+                <section class="parchment-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>
+
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+
+                            人力不足提醒
+
+                        </h3>
+
+                        <p>
+                            顯示尚未達到最低出勤人數的營業日期。
+                        </p>
+
+                    </div>
+
+                    <div id="staff-alerts"></div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ============================= -->
+            <!-- 店長營業日管理 -->
+            <!-- ============================= -->
+
+            <section id="panel-settings"
+                     class="tab-panel"
+                     hidden>
+
+                <section class="parchment-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>
+
+                            <i class="fa-solid fa-gear"></i>
+
+                            營業日及班表鎖定
+
+                        </h3>
+
+                        <p>
+                            此功能僅限店長操作。
+                        </p>
+
+                    </div>
+
+                    <form id="day-settings-form">
+
+                        <div class="form-grid">
+
+                            <label>
+
+                                設定日期
+
+                                <input type="date"
+                                       id="settings-date"
+                                       required>
+
+                            </label>
+
+                            <label>
+
+                                最低出勤人數
+
+                                <input type="number"
+                                       id="minimum-staff"
+                                       min="0"
+                                       max="100"
+                                       value="3"
+                                       required>
+
+                            </label>
+
+                        </div>
+
+                        <div class="checkbox-group">
+
+                            <label>
+
+                                <input type="checkbox"
+                                       id="settings-open"
+                                       checked>
+
+                                當日正常營業
+
+                            </label>
+
+                            <label>
+
+                                <input type="checkbox"
+                                       id="settings-locked">
+
+                                鎖定當日班表
+
+                            </label>
+
+                        </div>
+
+                        <button type="submit"
+                                class="primary-button">
+
+                            <i class="fa-solid fa-floppy-disk"></i>
+
+                            儲存營業日設定
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <section class="parchment-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>
+
+                            <i class="fa-solid fa-book"></i>
+
+                            當月營業日設定
+
+                        </h3>
+
+                    </div>
+
+                    <div id="day-settings-list"></div>
+
+                </section>
+
+            </section>
+
+        </main>
+
+
+        <!-- 頁尾 -->
+
+        <footer class="footer">
+
+            <div>◆</div>
+
+            <strong>白鴉之憩</strong>
+
+            <p>THE WHITE RAVEN'S REST</p>
+
+            <small>駐館出勤名冊・館務管理系統</small>
+
+        </footer>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- 排班編輯視窗 -->
+    <!-- ============================= -->
+
+    <dialog id="schedule-dialog">
+
+        <form id="schedule-form">
+
+            <div class="dialog-heading">
+
+                <i class="fa-solid fa-feather-pointed"></i>
+
+                <h3>出勤日期設定</h3>
+
+                <p id="dialog-staff-name"></p>
+
+                <strong id="dialog-date"></strong>
+
+            </div>
+
+
+            <div class="status-options">
+
+                <label class="status-option work">
+
+                    <input type="radio"
+                           name="schedule-status"
+                           value="work">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                    <span>上班</span>
+
+                </label>
+
+                <label class="status-option leave">
+
+                    <input type="radio"
+                           name="schedule-status"
+                           value="leave">
+
+                    <i class="fa-solid fa-calendar-xmark"></i>
+
+                    <span>請假</span>
+
+                </label>
+
+                <label class="status-option maybe">
+
+                    <input type="radio"
+                           name="schedule-status"
+                           value="maybe">
+
+                    <i class="fa-solid fa-circle-question"></i>
+
+                    <span>未確定</span>
+
+                </label>
+
+                <label class="status-option neutral">
+
+                    <input type="radio"
+                           name="schedule-status"
+                           value="none">
+
+                    <i class="fa-solid fa-eraser"></i>
+
+                    <span>清除登記</span>
+
+                </label>
+
+            </div>
+
+
+            <label class="note-field">
+
+                私人備註（選填）
+
+                <textarea id="schedule-note"
+                          maxlength="500"
+                          rows="4"
+                          placeholder="可填寫請假原因或其他備註"></textarea>
+
+                <small>
+                    僅本人及店長可以查看。
+                </small>
+
+            </label>
+
+
+            <div class="dialog-actions">
+
+                <button type="button"
+                        id="dialog-cancel"
+                        class="secondary-button">
+
+                    取消
+
+                </button>
+
+                <button type="submit"
+                        id="dialog-save"
+                        class="primary-button">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    儲存排班
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Supabase SDK -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <!-- 白鴉之憩資料庫設定 -->
+
+    <script src="./js/config.js"></script>
+
+
+    <!-- 員工自主排班系統 -->
+
+    <script src="./js/attendance.js"></script>
+
+</body>
+</html>
