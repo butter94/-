@@ -1,6 +1,7 @@
 /* ==================================================
    白鴉之憩 THE WHITE RAVEN'S REST
-   個人駐館卷宗 V1.1
+   個人駐館卷宗 V1.2
+   員工照片構圖調整系統
    ================================================== */
 
 :root {
@@ -93,14 +94,14 @@ button {
     cursor: pointer;
 }
 
-button:disabled {
+button:disabled,
+input:disabled {
     opacity: .5;
     cursor: not-allowed;
 }
 
 button:focus-visible,
-a:focus-visible,
-label:focus-visible {
+a:focus-visible {
     outline: 2px solid var(--bronze);
     outline-offset: 3px;
 }
@@ -110,12 +111,7 @@ a {
     color: inherit;
 }
 
-h1,
-h2,
-h3,
-h4,
-p,
-blockquote {
+h1, h2, h3, h4, h5, p, blockquote {
     margin: 0;
 }
 
@@ -157,9 +153,10 @@ img {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
 
+    gap: 16px;
     padding: 30px;
+
     text-align: center;
 
     background: radial-gradient(
@@ -190,7 +187,6 @@ img {
 }
 
 @keyframes raven-loading {
-
     0%, 100% {
         opacity: .5;
     }
@@ -291,7 +287,6 @@ img {
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 3px;
-
     color: var(--bronze-dark);
 }
 
@@ -314,8 +309,8 @@ img {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
 
+    gap: 10px;
     margin: 16px auto;
 
     color: var(--bronze);
@@ -325,6 +320,7 @@ img {
 .ornament::before,
 .ornament::after {
     content: "";
+
     width: 75px;
     height: 1px;
 
@@ -399,10 +395,13 @@ img {
 }
 
 .identity-avatar {
+    position: relative;
+
     display: grid;
     place-items: center;
 
     flex-shrink: 0;
+
     width: 76px;
     height: 76px;
 
@@ -416,9 +415,14 @@ img {
 }
 
 .identity-avatar img {
+    position: absolute;
+    inset: 0;
+
     width: 100%;
     height: 100%;
+
     object-fit: cover;
+    object-position: center;
 }
 
 .identity-avatar > i {
@@ -448,7 +452,6 @@ img {
 
 .identity-info p {
     margin-bottom: 8px;
-
     color: var(--ink-light);
     font-size: 12px;
     letter-spacing: 2px;
@@ -503,7 +506,6 @@ img {
     height: 9px;
 
     border-radius: 50%;
-
     background: var(--off-duty);
 }
 
@@ -618,10 +620,8 @@ img {
 
 .panel-heading p {
     margin-top: 9px;
-
     color: var(--ink-muted);
     font-size: 12px;
-
     line-height: 1.9;
 }
 
@@ -681,7 +681,7 @@ img {
     font-weight: 700;
 }
 
-input:not([type="file"]),
+input:not([type="file"]):not([type="range"]):not([type="checkbox"]),
 textarea {
     width: 100%;
     min-width: 0;
@@ -715,7 +715,6 @@ textarea:focus {
 input[readonly] {
     color: var(--ink-light);
     background: #EDE4D2;
-
     cursor: default;
 }
 
@@ -764,7 +763,7 @@ input::placeholder {
 
 
 /* ==================================================
-   10. 角色照片編輯
+   10. 角色照片編輯區
    ================================================== */
 
 .photo-editor {
@@ -784,7 +783,7 @@ input::placeholder {
 .photo-frame {
     position: relative;
 
-    width: min(100%, 260px);
+    width: min(100%, 280px);
     aspect-ratio: 4 / 5;
 
     display: grid;
@@ -803,9 +802,20 @@ input::placeholder {
 }
 
 .photo-frame img {
+    position: absolute;
+    inset: 0;
+
     width: 100%;
     height: 100%;
+
     object-fit: cover;
+    object-position: 50% 50%;
+
+    transform-origin: 50% 50%;
+
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
 }
 
 .photo-placeholder {
@@ -833,7 +843,6 @@ input::placeholder {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-
     gap: 10px;
 }
 
@@ -844,7 +853,408 @@ input::placeholder {
 
 
 /* ==================================================
-   11. 操作按鈕
+   11. 照片拖曳區域
+   ================================================== */
+
+.crop-frame {
+    isolation: isolate;
+    user-select: none;
+}
+
+.crop-frame.has-image {
+    cursor: grab;
+    touch-action: none;
+}
+
+.crop-frame.dragging {
+    cursor: grabbing;
+    border-color: var(--bronze-light);
+}
+
+.crop-frame img {
+    transition: none;
+    will-change: transform;
+}
+
+.crop-frame:focus-visible {
+    outline: 2px solid var(--bronze-light);
+    outline-offset: 4px;
+}
+
+
+/* ==================================================
+   12. 照片構圖輔助線
+   ================================================== */
+
+.crop-guides {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+
+    pointer-events: none;
+}
+
+.crop-guides span {
+    position: absolute;
+    display: block;
+
+    background: rgba(255, 249, 232, .65);
+
+    box-shadow:
+        0 0 1px rgba(0, 0, 0, .7);
+}
+
+.guide-v {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+}
+
+.guide-v1 {
+    left: 33.3333%;
+}
+
+.guide-v2 {
+    left: 66.6667%;
+}
+
+.guide-h {
+    left: 0;
+    right: 0;
+    height: 1px;
+}
+
+.guide-h1 {
+    top: 33.3333%;
+}
+
+.guide-h2 {
+    top: 66.6667%;
+}
+
+.crop-drag-hint {
+    position: absolute;
+    z-index: 6;
+
+    bottom: 10px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 12px;
+
+    border: 1px solid rgba(212, 166, 86, .6);
+    border-radius: 3px;
+
+    background: rgba(38, 27, 18, .78);
+    color: var(--parchment-light);
+
+    font-size: 10px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    transition: opacity .2s ease;
+}
+
+.crop-drag-hint i {
+    color: var(--bronze-light);
+}
+
+.crop-frame.dragging .crop-drag-hint {
+    opacity: 0;
+}
+
+
+/* ==================================================
+   13. 照片構圖控制面板
+   ================================================== */
+
+.photo-crop-controls {
+    width: 100%;
+
+    margin-top: 5px;
+    padding: 19px;
+
+    background: var(--parchment-light);
+
+    border: 1px solid var(--bronze);
+    border-radius: 4px;
+
+    box-shadow: 0 3px 10px rgba(56, 41, 29, .06);
+}
+
+.crop-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-bottom: 12px;
+    padding-bottom: 13px;
+
+    border-bottom: 1px solid #D7C6A6;
+}
+
+.crop-heading .eyebrow {
+    font-size: 8px;
+    letter-spacing: 2px;
+}
+
+.crop-heading h5 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 6px;
+
+    color: var(--ink);
+
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.crop-heading h5 i {
+    color: var(--bronze);
+}
+
+.crop-reset {
+    padding: 8px 12px !important;
+    font-size: 10px !important;
+}
+
+.crop-description {
+    margin-bottom: 19px;
+
+    color: var(--ink-muted);
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+
+/* ==================================================
+   14. 構圖拉桿
+   ================================================== */
+
+.crop-control {
+    padding-bottom: 17px;
+    margin-bottom: 16px;
+
+    border-bottom: 1px solid rgba(153, 114, 59, .2);
+}
+
+.crop-control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    margin-bottom: 11px;
+}
+
+.crop-control-header label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--ink-light);
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.crop-control-header label i {
+    color: var(--bronze);
+}
+
+.crop-control-header output {
+    min-width: 48px;
+
+    padding: 4px 8px;
+
+    background: var(--parchment);
+
+    border: 1px solid #CDBB98;
+    border-radius: 3px;
+
+    text-align: center;
+
+    color: var(--bronze-dark);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.crop-slider {
+    display: block;
+
+    width: 100%;
+    height: 22px;
+    padding: 0;
+    margin: 0;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 0;
+    outline: none;
+
+    cursor: pointer;
+    touch-action: pan-y;
+
+    accent-color: var(--wax);
+}
+
+.crop-slider:focus {
+    box-shadow: none;
+}
+
+.crop-slider:focus-visible {
+    outline: 2px solid var(--bronze);
+    outline-offset: 5px;
+    border-radius: 3px;
+}
+
+.crop-slider::-webkit-slider-runnable-track {
+    height: 6px;
+
+    background: linear-gradient(
+        to right,
+        #D7C6A6,
+        #C5AA79,
+        #D7C6A6
+    );
+
+    border: 1px solid #B89D70;
+    border-radius: 8px;
+}
+
+.crop-slider::-webkit-slider-thumb {
+    width: 19px;
+    height: 19px;
+    margin-top: -7px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background: radial-gradient(
+        circle at 35% 30%,
+        #D8A69A,
+        #8B261D 60%,
+        #5C150E
+    );
+
+    border: 2px solid var(--bronze-light);
+    border-radius: 50%;
+
+    box-shadow: 0 2px 5px rgba(56, 41, 29, .3);
+
+    cursor: grab;
+}
+
+.crop-slider:active::-webkit-slider-thumb {
+    cursor: grabbing;
+    box-shadow: 0 0 0 5px rgba(139, 38, 29, .12);
+}
+
+.crop-slider::-moz-range-track {
+    height: 5px;
+
+    background: #CDBB98;
+
+    border: 1px solid #B89D70;
+    border-radius: 8px;
+}
+
+.crop-slider::-moz-range-progress {
+    height: 5px;
+
+    background: var(--bronze);
+
+    border-radius: 8px;
+}
+
+.crop-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+
+    background: var(--wax);
+
+    border: 2px solid var(--bronze-light);
+    border-radius: 50%;
+
+    box-shadow: 0 2px 5px rgba(56, 41, 29, .3);
+
+    cursor: grab;
+}
+
+.crop-scale {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 4px;
+    margin-top: 6px;
+
+    color: var(--ink-muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+
+/* ==================================================
+   15. 構圖設定
+   ================================================== */
+
+.crop-settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 3px;
+}
+
+.crop-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--ink-light);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.crop-checkbox input {
+    width: 15px;
+    height: 15px;
+
+    margin: 0;
+    padding: 0;
+
+    accent-color: var(--wax);
+
+    cursor: pointer;
+}
+
+
+/* ==================================================
+   16. 操作按鈕
    ================================================== */
 
 .primary-button,
@@ -916,7 +1326,7 @@ input::placeholder {
 
 
 /* ==================================================
-   12. 提示訊息
+   17. 提示訊息
    ================================================== */
 
 .notice {
@@ -950,7 +1360,7 @@ input::placeholder {
 
 
 /* ==================================================
-   13. 前臺名冊預覽卡片
+   18. 前臺名冊預覽卡片
    ================================================== */
 
 .staff-preview-card {
@@ -980,6 +1390,7 @@ input::placeholder {
     display: grid;
     place-items: center;
 
+    isolation: isolate;
     overflow: hidden;
 
     background:
@@ -994,9 +1405,21 @@ input::placeholder {
 }
 
 .preview-image-frame img {
+    position: absolute;
+    inset: 0;
+
     width: 100%;
     height: 100%;
+
     object-fit: cover;
+    object-position: 50% 50%;
+
+    transform-origin: 50% 50%;
+
+    will-change: transform;
+
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 .preview-placeholder {
@@ -1022,6 +1445,8 @@ input::placeholder {
 
 .photo-ornament {
     position: absolute;
+    z-index: 3;
+
     bottom: 12px;
     right: 12px;
 
@@ -1038,11 +1463,12 @@ input::placeholder {
     border-radius: 50%;
 
     font-size: 10px;
+
+    pointer-events: none;
 }
 
 .preview-content {
     padding: 25px 20px 30px;
-
     text-align: center;
 }
 
@@ -1131,7 +1557,7 @@ input::placeholder {
 
 
 /* ==================================================
-   14. 館務快捷入口
+   19. 館務快捷入口
    ================================================== */
 
 .shortcut-list {
@@ -1206,7 +1632,7 @@ input::placeholder {
 
 
 /* ==================================================
-   15. 頁尾
+   20. 頁尾
    ================================================== */
 
 .footer {
@@ -1249,7 +1675,7 @@ input::placeholder {
 
 
 /* ==================================================
-   16. 平板版面
+   21. 平板版面
    ================================================== */
 
 @media (max-width: 1000px) {
@@ -1287,12 +1713,11 @@ input::placeholder {
         font-size: 9px;
         letter-spacing: 2px;
     }
-
 }
 
 
 /* ==================================================
-   17. 小型平板版面
+   22. 小型平板
    ================================================== */
 
 @media (max-width: 760px) {
@@ -1316,14 +1741,13 @@ input::placeholder {
     }
 
     .photo-frame {
-        width: min(100%, 240px);
+        width: min(100%, 260px);
     }
-
 }
 
 
 /* ==================================================
-   18. 手機版面
+   23. 手機版面
    ================================================== */
 
 @media (max-width: 600px) {
@@ -1449,22 +1873,73 @@ input::placeholder {
         gap: 12px;
     }
 
-    input:not([type="file"]),
+    input:not([type="file"]):not([type="range"]):not([type="checkbox"]),
     textarea {
         padding: 11px;
         font-size: 16px;
     }
 
     .photo-editor {
-        padding: 15px;
+        padding: 12px;
     }
 
     .photo-frame {
-        width: min(100%, 210px);
+        width: min(100%, 240px);
     }
 
     .photo-placeholder i {
         font-size: 38px;
+    }
+
+    .photo-crop-controls {
+        padding: 13px;
+    }
+
+    .crop-heading h5 {
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+
+    .crop-description {
+        font-size: 10px;
+    }
+
+    .crop-control-header label {
+        font-size: 11px;
+    }
+
+    .crop-control-header output {
+        font-size: 11px;
+    }
+
+    .crop-control {
+        margin-bottom: 14px;
+        padding-bottom: 14px;
+    }
+
+    .crop-slider {
+        height: 36px;
+    }
+
+    .crop-slider::-webkit-slider-thumb {
+        width: 23px;
+        height: 23px;
+        margin-top: -9px;
+    }
+
+    .crop-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+    }
+
+    .crop-scale {
+        font-size: 8px;
+        letter-spacing: 0;
+    }
+
+    .crop-drag-hint {
+        font-size: 9px;
+        padding: 6px 9px;
     }
 
     .primary-button,
@@ -1523,12 +1998,11 @@ input::placeholder {
     .footer strong {
         font-size: 15px;
     }
-
 }
 
 
 /* ==================================================
-   19. 極小螢幕
+   24. 極小螢幕
    ================================================== */
 
 @media (max-width: 380px) {
@@ -1562,11 +2036,18 @@ input::placeholder {
         width: 100%;
     }
 
+    .photo-crop-controls {
+        padding: 10px;
+    }
+
+    .crop-heading {
+        gap: 7px;
+    }
 }
 
 
 /* ==================================================
-   20. 減少動態效果
+   25. 減少動態效果
    ================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1578,5 +2059,4 @@ input::placeholder {
         transition-duration: .01ms !important;
         scroll-behavior: auto !important;
     }
-
 }
