@@ -1027,11 +1027,13 @@ function renderStaff() {
 
                 <div class="management-info">
 
-                    ${imageHTML(
-                        person.image_url,
-                        "staff-image",
-                        "fa-user"
-                    )}
+                    ${safeImageURL(person.image_url) ? `
+                        <div class="staff-image" style="overflow:hidden;box-sizing:border-box">
+                            <div style="width:100%;height:100%;overflow:hidden;border-radius:50%">
+                                <img src="${E(safeImageURL(person.image_url))}" alt=""
+                                    loading="lazy" style="width:100%;height:100%;${staffCropStyle(staffCropValues(person))}">
+                            </div>
+                        </div>` : imageHTML(person.image_url, "staff-image", "fa-user")}
 
                     <div>
 
@@ -1339,6 +1341,140 @@ function uploadField(url) {
     `;
 }
 
+// 員工照片構圖（與前台相同的裁切方式）
+function staffCropValue(value, min, max, fallback) {
+    const n = value == null || value === "" ? fallback : Number(value);
+    return Number.isFinite(n)
+        ? Math.round(Math.max(min, Math.min(max, n))) : fallback;
+}
+
+function staffCropValues(person) {
+    return {
+        x: staffCropValue(person.image_position_x, 0, 100, 50),
+        y: staffCropValue(person.image_position_y, 0, 100, 50),
+        zoom: staffCropValue(person.image_zoom, 100, 250, 100)
+    };
+}
+
+function staffCropStyle(crop) {
+    return `object-fit:cover;object-position:${crop.x}% ${crop.y}%;transform-origin:${crop.x}% ${crop.y}%;transform:scale(${crop.zoom / 100});`;
+}
+
+function staffCropField(person) {
+    const crop = staffCropValues(person);
+    const range = (label, name, min, max, value, suffix) => `
+        <div class="editor-field">
+            <label for="field-${name}">${label}：
+                <output id="output-${name}">${value}${suffix}</output>
+            </label>
+            <input id="field-${name}" name="${name}" type="range"
+                min="${min}" max="${max}" step="1" value="${value}"
+                style="width:100%;padding:0;accent-color:var(--bronze,#a98752)">
+        </div>`;
+    return `
+        <section style="border:1px solid var(--bronze,#a98752);border-radius:8px;padding:16px;margin:12px 0">
+            <h3>員工照片構圖</h3>
+            <p class="muted">拖曳照片或使用拉桿調整，儲存後同步至前台。</p>
+            <div style="width:144px;height:176px;box-sizing:border-box;border:2px solid var(--bronze,#a98752);padding:8px;border-radius:50%;margin:16px auto">
+                <div id="admin-crop-frame" style="width:100%;height:100%;box-sizing:border-box;position:relative;border:1px solid var(--bronze,#a98752);border-radius:50%;overflow:hidden;background:var(--parchment,#e5d5bc);touch-action:none;cursor:grab">
+                    <span id="admin-crop-placeholder" style="position:absolute;inset:0;display:grid;place-items:center">尚無照片</span>
+                    <img id="admin-crop-preview" alt="前台照片預覽" draggable="false"
+                         style="display:none;width:100%;height:100%;max-width:none;pointer-events:none;${staffCropStyle(crop)}">
+                </div>
+            </div>
+            ${range("水平位置", "image_position_x", 0, 100, crop.x, "%")}
+            ${range("垂直位置", "image_position_y", 0, 100, crop.y, "%")}
+            ${range("縮放比例", "image_zoom", 100, 250, crop.zoom, "%")}
+            <button type="button" class="button secondary" id="admin-crop-reset">重設照片位置</button>
+        </section>`;
+}
+
+let cleanupStaffCrop = null;
+function setupStaffCrop() {
+    const frame = $("admin-crop-frame");
+    const img = $("admin-crop-preview");
+    const placeholder = $("admin-crop-placeholder");
+    const fields = ["image_position_x", "image_position_y", "image_zoom"];
+    const inputs = fields.map(name => $("field-" + name));
+    const urlInput = $("field-image_url");
+    const fileInput = $("image-file");
+    let blobURL = null;
+    let drag = null;
+
+    const current = () => staffCropValues(Object.fromEntries(
+        fields.map((name, i) => [name, inputs[i].value])
+    ));
+    const update = () => {
+        fields.forEach((name, i) => {
+            $("output-" + name).textContent = inputs[i].value + "%";
+        });
+        img.style.cssText = "width:100%;height:100%;max-width:none;pointer-events:none;"
+            + staffCropStyle(current());
+        img.style.display = img.complete && img.naturalWidth ? "block" : "none";
+        placeholder.style.display = img.style.display === "block" ? "none" : "grid";
+    };
+    const release = () => {
+        if (blobURL) URL.revokeObjectURL(blobURL);
+        blobURL = null;
+    };
+    const source = () => {
+        release();
+        const file = fileInput.files[0];
+        if (file && ["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)
+            && file.size <= 5 * 1024 * 1024) {
+            blobURL = URL.createObjectURL(file);
+        }
+        const src = blobURL || safeImageURL(urlInput.value);
+        img.style.display = "none";
+        placeholder.style.display = "grid";
+        if (src) img.src = src;
+        else img.removeAttribute("src");
+        update();
+    };
+    img.onload = update;
+    img.onerror = () => {
+        img.style.display = "none";
+        placeholder.style.display = "grid";
+    };
+    inputs.forEach(input => input.oninput = update);
+    urlInput.oninput = source;
+    fileInput.onchange = source;
+    $("admin-crop-reset").onclick = () => {
+        [50, 50, 100].forEach((v, i) => inputs[i].value = v);
+        update();
+    };
+    frame.onpointerdown = e => {
+        if (!img.naturalWidth || img.style.display === "none" || !e.isPrimary || e.button !== 0) return;
+        const crop = current();
+        const w = frame.clientWidth, h = frame.clientHeight;
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * crop.zoom / 100;
+        drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x: crop.x, y: crop.y,
+            ox: Math.max(0, img.naturalWidth * scale - w),
+            oy: Math.max(0, img.naturalHeight * scale - h) };
+        frame.setPointerCapture(e.pointerId);
+        frame.style.cursor = "grabbing";
+    };
+    frame.onpointermove = e => {
+        if (!drag || drag.id !== e.pointerId) return;
+        if (drag.ox > 0.1) inputs[0].value = staffCropValue(drag.x - (e.clientX - drag.px) * 100 / drag.ox, 0, 100, 50);
+        if (drag.oy > 0.1) inputs[1].value = staffCropValue(drag.y - (e.clientY - drag.py) * 100 / drag.oy, 0, 100, 50);
+        update();
+    };
+    frame.onpointerup = frame.onpointercancel = frame.onlostpointercapture = () => {
+        drag = null;
+        frame.style.cursor = "grab";
+    };
+    cleanupStaffCrop = () => {
+        release();
+        img.onload = img.onerror = null;
+        img.removeAttribute("src");
+        cleanupStaffCrop = null;
+    };
+    source();
+}
+
+$("editor-dialog").addEventListener("close", () => cleanupStaffCrop?.());
+
 function openEditor(type, id = null) {
 
     if (!isAdmin()) return;
@@ -1478,6 +1614,8 @@ function openEditor(type, id = null) {
 
             ${uploadField(person.image_url)}
 
+            ${staffCropField(person)}
+
             ${selectField(
                 "服務狀態",
                 "service_status",
@@ -1552,6 +1690,7 @@ function openEditor(type, id = null) {
     $("editor-fields").innerHTML = html;
 
     $("editor-dialog").showModal();
+    if (type === "staff") setupStaffCrop();
 }
 
 
@@ -1729,6 +1868,9 @@ $("editor-form").addEventListener(
                     biography: get("biography"),
                     quote: get("quote"),
                     image_url: imageURL,
+                    image_position_x: staffCropValue(get("image_position_x"), 0, 100, 50),
+                    image_position_y: staffCropValue(get("image_position_y"), 0, 100, 50),
+                    image_zoom: staffCropValue(get("image_zoom"), 100, 250, 100),
                     service_status: get("service_status"),
                     sort_order: sortOrder,
                     is_published: formData.has("is_published")
